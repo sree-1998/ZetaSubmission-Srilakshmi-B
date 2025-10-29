@@ -1,0 +1,386 @@
+{
+	"info": {
+		"_postman_id": "72c2e515-9bc4-47e5-8f1b-d5716e078ccd",
+		"name": "APICollection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "34188350"
+	},
+	"item": [
+		{
+			"name": "Get Access Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"    });",
+							"",
+							"let jsonData = pm.response.json();",
+							"pm.test(\"Tokens are non-empty strings\", function () { ",
+							"    pm.expect(jsonData.accessToken, \"accessToken\").to.be.a(\"string\").that.is.not.empty; ",
+							"    pm.expect(jsonData.refreshToken, \"refreshToken\").to.be.a(\"string\").that.is.not.empty;",
+							"    });",
+							"",
+							"pm.environment.set(\"accessToken\", jsonData.accessToken);",
+							"pm.environment.set(\"refreshToken\", jsonData.refreshToken);",
+							"",
+							"const expectedJsonSchema = {",
+							"  type: 'object',",
+							"  required: ['accessToken', 'refreshToken', 'id', 'username', 'email'],",
+							"  properties: {",
+							"    accessToken: { type: 'string', minLength: 1 },",
+							"    refreshToken: { type: 'string', minLength: 1 },",
+							"    id: { type: 'integer', minimum: 1 },",
+							"    username: { type: 'string', minLength: 1 },",
+							"    email: { type: 'string' },",
+							"    firstName: { type: 'string' },",
+							"    lastName: { type: 'string' },",
+							"    gender: { type: 'string' },",
+							"    image: { type: 'string' }",
+							"  },",
+							"  additionalProperties: true",
+							"};",
+							"",
+							"pm.test(\"Schema Validation - Get Access Token API\", () => {",
+							"    pm.response.to.have.jsonSchema(expectedJsonSchema);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{base_Url}}/auth/login"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Products",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"let jsonData = pm.response.json();",
+							"",
+							"const expectedJsonSchema = {",
+							"    type: 'object',",
+							"    required: ['products'],",
+							"    properties: {",
+							"      total: { type: 'number' },",
+							"      limit: { type: 'number' },",
+							"      skip: { type: 'number' },",
+							"      products: {",
+							"        type: 'array',",
+							"        items: {",
+							"          type: 'object',",
+							"          required: ['id','title','description','price','rating','stock','category'],",
+							"          properties: {",
+							"            id: { type: 'number' },",
+							"            title: { type: 'string', minLength: 1 },",
+							"            description: { type: 'string' },",
+							"            price: { type: 'number', minimum: 0 },",
+							"            rating: { type: 'number', minimum: 0, maximum: 5 },",
+							"            stock: { type: 'number', minimum: 0 },",
+							"            category: { type: 'string' },",
+							"            brand: { type: 'string' },",
+							"            sku: { type: 'string' },",
+							"            tags: { type: 'array', items: { type: 'string' } },",
+							"            images: { type: 'array', items: { type: 'string' } },",
+							"            thumbnail: { type: 'string' },",
+							"            weight: { type: 'number' },",
+							"            dimensions: {",
+							"              type: 'object',",
+							"              properties: { width: { type: 'number' }, height: { type: 'number' }, depth: { type: 'number' } },",
+							"              additionalProperties: true",
+							"            },",
+							"            warrantyInformation: { type: 'string' },",
+							"            shippingInformation: { type: 'string' },",
+							"            availabilityStatus: { type: 'string' },",
+							"            reviews: {",
+							"              type: 'array',",
+							"              items: {",
+							"                type: 'object',",
+							"                properties: {",
+							"                  rating: { type: 'number', minimum: 0, maximum: 5 },",
+							"                  comment: { type: 'string' },",
+							"                  date: { type: 'string' },",
+							"                  reviewerName: { type: 'string' },",
+							"                  reviewerEmail: { type: 'string' }",
+							"                },",
+							"                additionalProperties: true",
+							"              }",
+							"            },",
+							"            returnPolicy: { type: 'string' },",
+							"            minimumOrderQuantity: { type: 'number' },",
+							"            meta: { type: 'object' }",
+							"          },",
+							"          additionalProperties: true",
+							"        }",
+							"      }",
+							"    },",
+							"    additionalProperties: true",
+							"};",
+							"",
+							"pm.test(\"Schema Validation - Get Products API\", () => {",
+							"    pm.response.to.have.jsonSchema(expectedJsonSchema);",
+							"});",
+							"",
+							"pm.test('Count of products equals the value of page limit', function () {",
+							"    pm.expect(jsonData.products.length, 'products array length').to.eql(jsonData.limit);",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{accessToken}}"
+					}
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_Url}}/products?category=groceries",
+					"host": [
+						"{{base_Url}}"
+					],
+					"path": [
+						"products"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "groceries"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"let jsonData = pm.response.json();",
+							"const expectedJsonSchema = {",
+							"    type: 'object',",
+							"    required: ['carts', 'total', 'skip', 'limit'],",
+							"    properties: {",
+							"        carts: {",
+							"            type: 'array',",
+							"            items: {",
+							"                type: 'object',",
+							"                required: ['id', 'products', 'total', 'discountedTotal', 'userId', 'totalProducts', 'totalQuantity'],",
+							"                properties: {",
+							"                    id: { type: 'number' },",
+							"                    products: {",
+							"                        type: 'array',",
+							"                        items: {",
+							"                            type: 'object',",
+							"                            required: ['id', 'title', 'price', 'quantity', 'total', 'discountPercentage', 'discountedTotal', 'thumbnail'],",
+							"                            properties: {",
+							"                                id: { type: 'number' },",
+							"                                title: { type: 'string' },",
+							"                                price: { type: 'number' },",
+							"                                quantity: { type: 'number' },",
+							"                                total: { type: 'number' },",
+							"                                discountPercentage: { type: 'number' },",
+							"                                discountedTotal: { type: 'number' },",
+							"                                thumbnail: { type: 'string' }",
+							"                            }",
+							"                        }",
+							"                    },",
+							"                    total: { type: 'number' },",
+							"                    discountedTotal: { type: 'number' },",
+							"                    userId: { type: 'number' },",
+							"                    totalProducts: { type: 'number' },",
+							"                    totalQuantity: { type: 'number' }",
+							"                }",
+							"            }",
+							"        },",
+							"        total: { type: 'number' },",
+							"        skip: { type: 'number' },",
+							"        limit: { type: 'number' }",
+							"    }",
+							"};",
+							"",
+							"pm.test(\"Schema Validation - Get Carts API\", () => {",
+							"    pm.response.to.have.jsonSchema(expectedJsonSchema);",
+							"});",
+							"",
+							"pm.test('Count of products in cart equals the value of page limit',function () {",
+							"    pm.expect(jsonData.carts.length, 'carts array length').to.eql(jsonData.limit);",
+							"});",
+							"",
+							"pm.test('Products within cart having Id\\'s are not null', function () {",
+							"  jsonData.carts.forEach((cart) => {",
+							"    cart.products.forEach((id) => {",
+							"      pm.expect(id).to.not.be.null;",
+							"    });",
+							"  });",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{accessToken}}"
+					}
+				},
+				"method": "GET",
+				"header": [],
+				"url": "{{base_Url}}/carts"
+			},
+			"response": []
+		},
+		{
+			"name": "CheckOut API",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"let jsonData = pm.response.json();",
+							"",
+							"const expectedJsonSchema = {",
+							"        type: \"object\",",
+							"        required: [\"message\", \"orderId\", \"status\", \"paymentMethod\", \"totalAmount\", \"estimatedDelivery\"],",
+							"        additionalProperties: true,",
+							"        properties: {",
+							"            message: { type: \"string\" },",
+							"            orderId: { type: \"number\" },",
+							"            status: { type: \"string\" },",
+							"            paymentMethod: { type: \"string\" },",
+							"            totalAmount: { type: \"number\" },",
+							"            estimatedDelivery: {",
+							"                type: \"string\",",
+							"                format: \"date\"",
+							"            }",
+							"        }",
+							"    };",
+							"",
+							"pm.test(\"Schema Validation - Get Checkout API\", () => {",
+							"    pm.response.to.have.jsonSchema(expectedJsonSchema);",
+							"});",
+							"",
+							"pm.test(\"'message' field is Checkout Successful\", function () {",
+							"    pm.expect(jsonData.message).to.not.be.null;",
+							"    pm.expect(jsonData.message).to.be.eql(\"Checkout successful\");",
+							"});",
+							"",
+							"pm.test(\"'status' field is present and CONFIRMED\", function () {",
+							"    pm.expect(jsonData).to.have.property(\"status\");",
+							"    pm.expect(jsonData.status).to.not.be.null;",
+							"    pm.expect(jsonData.status).to.be.eql(\"CONFIRMED\");",
+							"});",
+							"",
+							"",
+							"pm.test(\"'totalAmount' is present, not null, and should be greaterThan zero\", function () {",
+							"    pm.expect(jsonData).to.have.property(\"totalAmount\");",
+							"    pm.expect(jsonData.totalAmount).to.not.be.null;",
+							"    pm.expect(jsonData.totalAmount).to.be.greaterThan(0);",
+							"});",
+							"",
+							"pm.test(\"'estimatedDelivery' is a valid date in the future\", function () {",
+							"    pm.expect(jsonData).to.have.property(\"estimatedDelivery\");",
+							"    pm.expect(jsonData.estimatedDelivery).to.be.a(\"string\");",
+							"    const date = new Date(jsonData.estimatedDelivery);",
+							"    pm.expect(isNaN(date.getTime()), \"estimatedDelivery is not a valid date\").to.eql(false);",
+							"    const now = new Date();",
+							"    // Only compare date part (ignore time)",
+							"    const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());",
+							"    const nowOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());",
+							"    pm.expect(dateOnly > nowOnly, \"estimatedDelivery is not in the future\").to.eql(true);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": 1,\r\n    \"cartId\": 5,\r\n    \"paymentMethod\": \"credit_card\",\r\n    \"shippingAddress\": {\r\n        \"address1\": \"123 Elm Street\",\r\n        \"address2\": \"Apt 4B\",\r\n        \"city\": \"San Francisco\",\r\n        \"state\": \"CA\",\r\n        \"zip\": \"94102\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{mockServer_CheckoutAPI}}"
+			},
+			"response": [
+				{
+					"name": "Checkout Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": ""
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "Text",
+					"header": [],
+					"cookie": [],
+					"body": "{\r\n  \"message\": \"Checkout successful\",\r\n  \"orderId\": 5012,\r\n  \"status\": \"CONFIRMED\",\r\n  \"paymentMethod\": \"credit_card\",\r\n  \"totalAmount\": 245.00,\r\n  \"estimatedDelivery\": \"2025-11-02\"\r\n}\r\n"
+				}
+			]
+		}
+	]
+}
